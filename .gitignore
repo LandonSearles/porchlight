@@ -1,0 +1,6 @@
+# Never commit settings: they hold camera logins and tokens.
+.env
+data/
+config.json
+blink.json
+__pycache__/
