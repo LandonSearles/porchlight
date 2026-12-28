@@ -70,7 +70,7 @@ Things to know:
 - Blink has no official API. This uses the unofficial [blinkpy](https://github.com/fronzbot/blinkpy) library, which can break when Blink changes something.
 - Live video on an iPhone needs iOS 17.1 or newer.
 - Ring and Arlo aren't supported. They need unofficial cloud connections, which haven't been built or tested here.
-- Blink sign-in and photos have been used with real cameras. Local cameras have so far only been tested with simulated ones.
+- Tested with real Blink and Tapo cameras. Other brands have only been tested with simulated cameras.
 
 ## License
 
