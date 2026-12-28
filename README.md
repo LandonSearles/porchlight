@@ -31,7 +31,7 @@ Changes are saved on the server, so everyone using the dashboard sees the same l
 You need an Ubuntu or Debian server with Docker Compose.
 
 ```
-git clone <this repository's address>
+git clone https://github.com/LandonSearles/porchlight.git
 cd porchlight
 sudo bash install.sh
 ```
