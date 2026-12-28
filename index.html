@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Porchlight"><link rel="apple-touch-icon" href="/icon.png"><link rel="manifest" href="/manifest.json">
+<title>Porchlight</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23205f8f'/><circle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='3'/><circle cx='16' cy='16' r='2.5' fill='white'/></svg>">
+<style>
+:root,:where(.pick) [data-theme]{color-scheme:light;--h:245;--c:.012;--r:10px;--cam:340px;
+--bg:oklch(95.5% calc(var(--c)*.6) var(--h));--card:oklch(99.5% calc(var(--c)*.25) var(--h));--ink:oklch(24% .02 var(--h));--soft:oklch(47% .025 var(--h));
+--line:oklch(87% calc(var(--c)*1.2) var(--h));--edge:oklch(60% .025 var(--h));--act:#1b5e91;--on-act:#fff;--ok:#1d7a4a;--bad:#b3261e;--shot:#0a0e12}
+:root.dark,:where(.pick) .dark[data-theme]{color-scheme:dark;--bg:oklch(20% var(--c) var(--h));--card:oklch(25.5% calc(var(--c)*1.2) var(--h));--ink:oklch(94% .008 var(--h));--soft:oklch(76% .02 var(--h));
+--line:oklch(33% calc(var(--c)*1.3) var(--h));--edge:oklch(56% .025 var(--h));--act:#7cc0f2;--on-act:#0c1a26;--ok:#5fcf94;--bad:#ff9d94}
+[data-theme=slate]{--h:245;--c:.012}[data-theme=ocean]{--h:220;--c:.034}[data-theme=forest]{--h:155;--c:.024}[data-theme=plum]{--h:325;--c:.026}[data-theme=sand]{--h:78;--c:.024}
+[data-theme=black]{--c:0}.dark[data-theme=black]{--bg:#000;--card:oklch(17% 0 0);--line:oklch(28% 0 0)}
+[data-theme=contrast]{--c:0;--bg:#fff;--card:#fff;--ink:#000;--soft:#222;--line:#555;--edge:#000}.dark[data-theme=contrast]{--bg:#000;--card:#000;--ink:#fff;--soft:#ddd;--line:#999;--edge:#fff}
+[data-corners=round]{--r:10px}[data-corners=soft]{--r:5px}[data-corners=square]{--r:0px}
+[data-camsize=small]{--cam:240px}[data-camsize=large]{--cam:520px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.page{max-width:1700px;margin:auto}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #3b8ee0;outline-offset:2px}
+h1{font-size:26px;letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}h2{font-size:19px;margin:0;overflow-wrap:anywhere}h3{font-size:17px;margin:0 0 4px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}header div{display:flex;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:calc(var(--r)*.8);border:1px solid var(--edge);background:transparent;font-weight:550}
+.btn:hover{background:var(--line)}.btn.main{background:var(--act);color:var(--on-act);border-color:transparent}
+.btn.main:hover{filter:brightness(1.08)}.btn:disabled{opacity:.5;cursor:default}
+.icon{width:44px;padding:0;display:inline-grid;place-items:center;flex:none}
+#board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px;align-items:start}
+.sec{grid-column:1/-1;min-width:0;container-type:inline-size}
+@media(min-width:900px){.sec.half{grid-column:auto}}
+.head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.head span,.note{color:var(--soft)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.links a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);color:inherit;text-decoration:none;font-weight:600;overflow-wrap:anywhere}
+.links a:hover{border-color:var(--act)}.links small{display:block;font-weight:500;color:var(--bad);white-space:nowrap}
+.links.compact{display:flex;flex-wrap:wrap;gap:8px}.links.compact a{min-height:44px;padding:4px 14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--cam)),1fr));gap:14px}
+.cam{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--r)*1.2);overflow:hidden}
+.shot{position:relative;aspect-ratio:16/9;background:var(--shot);color:#dfe7ec}
+.shot img,.shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.shot .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;margin:0}.shot .msg:empty{display:none}.shot .has-bg{background:rgb(10 14 18/.72)}
+.tag{position:absolute;left:10px;top:10px;background:#c62f2f;color:#fff;font-size:13px;font-weight:650;border-radius:calc(var(--r)/2);padding:1px 8px}
+.grow{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:calc(var(--r)*.8);background:rgb(10 14 18/.62);color:#fff;display:grid;place-items:center;z-index:1}.grow:hover{background:rgb(10 14 18/.9)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;flex-wrap:wrap}.bar .who{flex:1;min-width:110px}.bar b{display:block;font-weight:620;overflow-wrap:anywhere}.bar .who span{font-size:14px;color:var(--soft)}
+.bar .btn{padding:0 8px}.acts{display:flex;gap:8px;flex-basis:100%}.acts .btn{flex:1}
+.empty{border:1px dashed var(--edge);border-radius:var(--r);padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}.empty p{margin:0;max-width:60ch}
+.games{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.games li{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.games div{display:flex;justify-content:space-between;gap:10px}.games b{font-weight:620;overflow-wrap:anywhere}.games span{white-space:nowrap;font-variant-numeric:tabular-nums}.games small{color:var(--soft);display:block}.off{color:var(--soft)}.badt{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px;margin:0}
+.stats dt{color:var(--soft);font-size:14px}.stats dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--act)}.hot i{background:var(--bad)}
+.stats.numbers dd,.stats.graphs dd{font-size:26px;line-height:1.25;letter-spacing:-.01em}.stats small{display:block;font-size:14px;font-weight:500;color:var(--soft);letter-spacing:0}
+.stats.rings>div{display:flex;align-items:center;gap:12px}.stats.rings>.plain{display:block;align-self:center}.ring{width:64px;height:64px;flex:none}.ring circle{fill:none;stroke-width:7;stroke:var(--line)}.ring .v{stroke:var(--act)}.ring.hot .v{stroke:var(--bad)}.ring text{font-size:17px;font-weight:650;fill:var(--ink);text-anchor:middle}
+.stats.graphs{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.stats.graphs>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.spark{display:block;width:100%;height:54px;margin-top:6px;touch-action:pan-y}.spark path{vector-effect:non-scaling-stroke}.spark .l{fill:none;stroke:var(--act);stroke-width:2;stroke-linejoin:round}.spark .a{fill:var(--act);opacity:.14}.spark line{stroke:var(--soft);vector-effect:non-scaling-stroke}
+/* customizing the page */
+#editbar{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--edge);border-radius:var(--r);padding:10px 10px 10px 14px;margin-bottom:18px}#editbar p{margin:0;flex:1;min-width:200px}
+.tools{display:none}.editing .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+.tools input{flex:1 1 130px;min-width:0;width:auto}.tools .btn{padding:0 12px}.tools .icon{padding:0}
+.editing .sec{background:var(--card);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden}.editing .head{display:none}
+.editing .body{max-height:130px;overflow:hidden;padding:12px;opacity:.6;pointer-events:none}.editing .is-hidden .body{display:none}
+.grip{cursor:grab;touch-action:none;color:var(--soft)}.dragging{outline:3px solid var(--act);opacity:.85}.dragging .grip{cursor:grabbing}
+@media(max-width:899px){.wide{display:none!important}}
+/* windows */
+dialog{border:0;border-radius:calc(var(--r)*1.4);padding:0;background:var(--card);color:inherit;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgb(6 10 14/.6)}.in{padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+#big{width:min(1400px,calc(100vw - 16px))}#big .shot{aspect-ratio:auto;height:min(72dvh,calc((100vw - 16px)*.5625))}#big .in{padding:10px 14px}#big .top{margin:0}#big .grow{display:none}#big .cam{border:0;border-radius:0}#big .cam b{display:none}
+#set{height:min(860px,calc(100dvh - 24px));overflow:hidden}#set[open]{display:flex;flex-direction:column}#set .top{padding:16px 18px 0;margin:0 0 10px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:4px 14px 0;border-bottom:1px solid var(--line);flex:none;scrollbar-width:none}
+.tabs button{border:0;background:none;min-height:44px;padding:0 12px;font-weight:550;color:var(--soft);border-bottom:3px solid transparent;white-space:nowrap}.tabs [aria-selected=true]{color:var(--ink);border-color:var(--act)}.tabs :focus-visible{outline-offset:-3px}
+.panel{padding:18px;overflow-y:auto;flex:1}.group+.group{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}.group>p{margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0}.row+.row{border-top:1px solid var(--line)}.row>div:first-child{flex:1 1 150px;min-width:0;overflow-wrap:anywhere;font-weight:550}.row small{display:block;color:var(--soft);font-weight:400}.row .btn{padding:0 12px}.row .icon{padding:0}.row select{width:auto;max-width:170px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.pick button{min-height:52px;border:1px solid var(--edge);border-radius:var(--r);background:var(--bg);color:var(--ink);font-weight:600;padding:8px 12px;text-align:left}.pick button:hover{border-color:var(--act)}.pick [aria-pressed=true]{outline:3px solid var(--act);outline-offset:-1px}
+.pick i{display:flex;gap:4px;margin-bottom:6px}.pick i b{height:16px;flex:1;border-radius:3px;border:1px solid var(--edge)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg [aria-pressed=true]{background:var(--act);color:var(--on-act);border-color:transparent}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--card);outline:1px solid var(--edge)}.sw [aria-pressed=true]{outline:3px solid var(--ink)}.sw input{width:64px;padding:4px;height:44px}
+form{display:grid;gap:10px}label{display:grid;gap:4px;font-size:14px;font-weight:550}
+select,input{height:46px;border-radius:calc(var(--r)*.8);border:1px solid var(--edge);background:var(--bg);padding:0 12px;width:100%;font-weight:400;font-size:16px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:400}.check input{width:22px;height:22px;accent-color:var(--act);flex:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.err{color:var(--bad);margin:0!important}.chips{display:flex;flex-wrap:wrap;gap:8px}.err:empty,.note:empty,.chips:empty{display:none}
+[hidden]{display:none!important}
+</style></head><body><div class="page">
+<header><h1 id="title">Porchlight</h1><div><button class="btn" id="custom">Customize</button><button class="btn" id="open">Settings</button></div></header>
+<p class="err" id="offline" role="status"></p>
+<div id="editbar" hidden><p>Drag sections by their handle, or use the arrows. Rename or hide anything.</p><button class="btn" id="eadd">Add camera section</button><button class="btn" id="ereset">Reset</button><button class="btn" id="ecancel">Cancel</button><button class="btn main" id="esave">Save</button></div>
+<main id="board"></main>
+</div>
+
+<dialog id="big" aria-label="Camera"><div id="slot"></div><div class="in"><div class="top"><h2></h2><button class="btn" data-close>Close</button></div></div></dialog>
+
+<dialog id="set" aria-labelledby="st"><div class="top"><h2 id="st">Settings</h2><button class="btn" data-close>Done</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-tab="cams">Cameras</button><button role="tab" data-tab="apps">Shortcuts</button><button role="tab" data-tab="look">Theme</button><button role="tab" data-tab="stats">Stats</button><button role="tab" data-tab="gen">General</button></div>
+
+<div class="panel" role="tabpanel" id="p-cams">
+<div class="group" id="mine"><h3>Your cameras</h3><div id="clist"></div></div>
+<div class="group"><h3>Add cameras</h3><p class="note">What kind do you have?</p><div class="pick" id="brands"></div></div>
+<div class="group" id="fblink" hidden><h3>Blink</h3><div id="bstate"></div>
+<form id="blogin"><p class="note" style="margin:0">Sign in with the email and password you use in the Blink app. The password is used once and isn't saved.</p><div class="two"><label>Blink email<input name="email" type="email" autocomplete="off" required></label><label>Blink password<input name="password" type="password" autocomplete="off" required></label></div><p class="err" role="alert"></p><button class="btn main">Sign in to Blink</button></form>
+<form id="bcode" hidden><label>Code Blink just sent you<input name="code" inputmode="numeric" autocomplete="one-time-code" required></label><p class="err" role="alert"></p><button class="btn main">Confirm code</button></form></div>
+<div class="group" id="flocal" hidden><h3 id="ltitle"></h3><p class="note" id="hint"></p>
+<form id="tform"><div class="chips"><button type="button" class="btn" id="scan">Find cameras on my network</button></div><p class="note" id="found" role="status" style="margin:0"></p><div class="chips" id="hits"></div>
+<input type="hidden" name="id"><input type="hidden" name="brand"><div class="two"><label>Name<input name="name" placeholder="Living room" required></label><label><span id="iplabel"></span><input name="ip" autocapitalize="off" autocomplete="off" required></label>
+<label>Username<input name="user" autocapitalize="off" autocomplete="off"></label><label>Password<input name="password" type="password" autocomplete="new-password"></label><label id="placel">Section<select name="place"></select></label></div><p class="err" role="alert"></p><button class="btn main">Add camera</button></form></div>
+</div>
+
+<div class="panel" role="tabpanel" id="p-apps">
+<div class="group"><h3>Shortcuts</h3><div id="llist"></div></div>
+<div class="group"><h3>Add a shortcut</h3><div class="chips"><button type="button" class="btn" id="find">Find apps on this server</button></div><p class="note" id="afound" role="status" style="margin-top:8px"></p><div class="chips" id="ahits" style="margin-bottom:12px"></div>
+<form id="lform" style="margin-top:12px"><p class="note" style="margin:0">For something on this server, enter just its port number.</p><input type="hidden" name="id"><div class="two"><label>Name<input name="name" required></label><label>Port or web address<input name="url" autocapitalize="off" placeholder="8096 or https://example.com" required></label></div><p class="err" role="alert"></p><button class="btn main">Add shortcut</button></form></div>
+<div class="group"><h3>Button style</h3><div class="seg" data-ui="linkstyle"><button data-v="cards">Cards</button><button data-v="compact">Compact</button></div></div>
+</div>
+
+<div class="panel" role="tabpanel" id="p-look">
+<div class="group"><h3>Colors</h3><div class="pick" id="themes"></div></div>
+<div class="group"><h3>Light or dark</h3><div class="seg" data-ui="mode"><button data-v="auto">Match device</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+<div class="group"><h3>Highlight color</h3><div class="sw" id="accents"></div></div>
+<div class="group"><h3>Corners</h3><div class="seg" data-ui="corners"><button data-v="round">Round</button><button data-v="soft">Slight</button><button data-v="square">Square</button></div></div>
+<div class="group"><h3>Camera size</h3><div class="seg" data-ui="camsize"><button data-v="small">Small</button><button data-v="medium">Medium</button><button data-v="large">Large</button></div></div>
+</div>
+
+<div class="panel" role="tabpanel" id="p-stats">
+<div class="group"><h3>Style</h3><div class="seg" id="sstyle"><button data-v="bars">Bars</button><button data-v="rings">Rings</button><button data-v="numbers">Big numbers</button><button data-v="graphs">Graphs</button></div><dl class="stats" id="preview" style="margin-top:18px"></dl></div>
+<div class="group"><h3>What to show</h3><div id="sshow"></div></div>
+<div class="group" id="gset" hidden><h3>Minecraft servers</h3><p class="note">Servers on ports 25565 to 25600 are found on their own.</p><div id="glist"></div>
+<form id="gform" hidden><input type="hidden" name="id"><label>Name<input name="name" required></label><p class="err" role="alert"></p><button class="btn main">Save name</button></form><label class="check"><input type="checkbox" id="hideoff">Hide servers that are off</label></div>
+</div>
+
+<div class="panel" role="tabpanel" id="p-gen">
+<div class="group"><h3>Dashboard name</h3><form id="nform"><label>Name<input name="title" maxlength="30" required></label><p class="err" role="alert"></p><button class="btn main">Save name</button></form></div>
+<div class="group"><h3>Layout</h3><p class="note">Move, rename, resize or hide sections of the page.</p><button class="btn" id="tocustom">Customize layout</button></div>
+<div class="group"><h3>Password</h3><p class="note">Changing it signs out every other device.</p><form id="pform"><div class="two"><label>Current password<input name="old" type="password" autocomplete="current-password" required></label><label>New password<input name="new" type="password" autocomplete="new-password" minlength="8" required></label></div><p class="err" role="alert"></p><p class="note" id="pok" role="status" style="margin:0"></p><button class="btn main">Change password</button></form></div>
+<div class="group"><button class="btn" id="signout">Sign out of this device</button></div>
+</div></dialog>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids.filter(k=>k!=null));return n};
+const btn=(text,onclick,cls='btn')=>el('button',{type:'button',className:cls,textContent:text,onclick});
+const ICONS={up:'M10 16V4M5 9l5-5 5 5',down:'M10 4v12M5 11l5 5 5-5',grip:'M4 7h12M4 13h12',grow:'M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6'};
+function ico(name,label,onclick,cls='btn icon'){const b=btn('',onclick,cls);b.ariaLabel=label;b.title=label;b.innerHTML=`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;return b}
+async function call(path,method='GET',body){
+  let r;try{r=await fetch(path,{method,body:body&&JSON.stringify(body)})}catch{throw Error("Can't reach the server.")}
+  if(r.status===401){location.href='/login';throw Error('Signed out.')}
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Something went wrong. Try again.');return d}
+
+// ---- live player: fragments arrive over a websocket and are fed to the video element
+class Live{
+  constructor(shot,path,{retry=true,onend}={}){Object.assign(this,{shot,path,retry,onend});
+    this.video=el('video',{muted:true,autoplay:true,playsInline:true});this.video.disableRemotePlayback=true;
+    this.msg=el('p',{className:'msg',textContent:'Connecting…'});this.tag=el('span',{className:'tag',textContent:'Live',hidden:true});
+    shot.append(this.video,this.msg,this.tag);this.start()}
+  start(){
+    const MS=window.ManagedMediaSource||window.MediaSource;
+    if(!MS){this.msg.textContent='Live video needs iOS 17.1 or newer.';return}
+    this.queue=[];this.sb=null;
+    const ms=new MS(),ws=new WebSocket(location.origin.replace(/^http/,'ws')+this.path);
+    this.ws=ws;ws.binaryType='arraybuffer';this.url=URL.createObjectURL(ms);this.video.src=this.url;
+    const open=new Promise(r=>ms.addEventListener('sourceopen',r,{once:true}));
+    let why='';
+    const add=async mime=>{await open;if(this.ws!==ws)return;
+      if(!MS.isTypeSupported(mime)){why=mime.includes('hvc1')?"This browser can't play H.265. Switch the camera to H.264 in its app.":"This browser can't play this camera's video.";this.retry=false;ws.close();return}
+      this.sb=ms.addSourceBuffer(mime);this.sb.addEventListener('updateend',()=>this.tick());this.tick()};
+    ws.onmessage=e=>{if(typeof e.data==='string'){const m=JSON.parse(e.data);if(m.mime)add(m.mime);if(m.end)why=m.end}
+      else{this.queue.push(e.data);if(this.queue.length>30)this.queue.splice(1,10);this.tick()}};
+    ws.onclose=()=>{if(this.ws!==ws)return;this.tag.hidden=true;this.msg.textContent=why||'Lost the connection.';this.msg.classList.add('has-bg');
+      if(this.retry)this.timer=setTimeout(()=>{this.free();this.start()},8000);else this.onend?.(why)};
+  }
+  tick(){const {sb,video:v}=this;if(!sb||sb.updating)return;
+    const b=v.buffered;
+    if(b.length){const s=b.start(b.length-1),e=b.end(b.length-1);
+      if(v.currentTime<s||e-v.currentTime>12)v.currentTime=Math.max(s,e-3);
+      if(v.paused&&!document.hidden)v.play().catch(()=>{});
+      if(this.tag.hidden){this.tag.hidden=false;this.msg.textContent='';this.msg.classList.remove('has-bg')}
+      if(v.currentTime-b.start(0)>40){sb.remove(b.start(0),v.currentTime-15);return}}
+    if(this.queue.length)try{sb.appendBuffer(this.queue.shift())}catch{this.ws.close()}}
+  free(){clearTimeout(this.timer);const w=this.ws;this.ws=null;w?.close();this.sb=null;this.video.removeAttribute('src');this.video.load();URL.revokeObjectURL(this.url)}
+  stop(){this.free();this.video.remove();this.msg.remove();this.tag.remove()}
+}
+
+
+let state,ui,editing=false,saving=0,rev=0,tiles=new Map(),bigLive,putBack;
+
+// ---- look
+const dim=matchMedia('(prefers-color-scheme:dark)');
+const THEMES={slate:'Slate',ocean:'Ocean',forest:'Forest',plum:'Plum',sand:'Sand',black:'Black',contrast:'High contrast'};
+const ACCENTS={'':'Default','#0f766e':'Teal','#2f855a':'Green','#b7791f':'Amber','#c2542d':'Rust','#c2417c':'Pink','#7c4dcc':'Violet'};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lum=c=>{const[r,g,b]=c.map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+const ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+// Any color can be picked, so nudge it until it shows up against the cards.
+function fit(hex,dark){let c=rgb(hex);const card=dark?.03:.97,to=dark?255:0;for(let i=0;i<20&&ratio(lum(c),card)<3.2;i++)c=c.map(v=>v+(to-v)*.1);return[`rgb(${c.map(Math.round).join(' ')})`,ratio(lum(c),1)>=4?'#fff':'#000']}
+function look(u=ui){const r=document.documentElement,dark=u.mode==='dark'||u.mode==='auto'&&dim.matches;r.classList.toggle('dark',dark);
+  for(const k of['theme','corners','camsize'])r.dataset[k]=u[k];
+  if(u.accent){const[a,on]=fit(u.accent,dark);r.style.setProperty('--act',a);r.style.setProperty('--on-act',on)}else{r.style.removeProperty('--act');r.style.removeProperty('--on-act')}
+  $('#title').textContent=document.title=u.title}
+dim.onchange=()=>ui&&look();
+try{const u=JSON.parse(localStorage.ui);if(u?.theme)look(u)}catch{look({mode:'auto',theme:'slate',corners:'round',camsize:'medium',title:'Porchlight'})}
+if(!document.documentElement.dataset.theme)look({mode:'auto',theme:'slate',corners:'round',camsize:'medium',title:'Porchlight'});
+
+let queue=Promise.resolve();
+function saveUi(){look();try{localStorage.ui=JSON.stringify(ui)}catch{}
+  rev++;saving++;const body=structuredClone(ui);draw();
+  return queue=queue.then(()=>call('/api/ui','POST',body)).catch(e=>{$('#offline').textContent=e.message}).finally(()=>saving--)}
+
+// ---- cameras
+function clearBig(){bigLive?.stop();bigLive=null;putBack?.();putBack=null;$('#slot').replaceChildren()}
+// Local cameras open a separate HD stream. A Blink tile moves into the window whole, so its live view and buttons carry on.
+function expand(name,what,moved){const d=$('#big');clearBig();d.querySelector('h2').textContent=name;
+  if(moved){const mark=document.createComment('');what.replaceWith(mark);putBack=()=>mark.isConnected?mark.replaceWith(what):what.remove();$('#slot').append(what)}
+  else{const s=el('div',{className:'shot'});$('#slot').append(s);if(typeof what==='string'){bigLive=new Live(s,what);bigLive.video.controls=true}else s.append(what)}
+  if(!d.open)d.showModal()}
+$('#big').addEventListener('close',()=>{clearBig();draw()});
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const grow=(name,go)=>ico('grow',`Expand ${name}`,go,'grow');
+
+function localTile(c){const name=el('b'),shot=el('div',{className:'shot'},grow(c.name,()=>expand(name.textContent,`/live/tapo/${c.id}?q=hd`)));
+  return{node:el('article',{className:'cam'},shot,el('div',{className:'bar'},el('div',{className:'who'},name))),
+    on(){this.live??=new Live(shot,`/live/tapo/${c.id}`)},off(){this.live?.stop();this.live=null},update(c){name.textContent=c.name}}}
+
+const when=ts=>{const d=new Date(ts*1000),t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+t};
+function blinkTile(c){const shot=el('div',{className:'shot'}),img=el('img',{alt:'',hidden:true}),msg=el('p',{className:'msg'}),sub=el('span'),bar=el('div',{className:'bar'});
+  shot.append(img,msg,grow(c.name,()=>expand(c.name,node,true)));let photo,live;
+  const say=(m,bg=true)=>{msg.textContent=m;msg.classList.toggle('has-bg',bg)};
+  const stop=()=>{live?.stop();live=null;go.textContent='Live'};
+  const go=btn('Live',()=>{if(live)return stop();say('');go.textContent='Stop';live=new Live(shot,`/live/blink/${c.id}`,{retry:false,onend:w=>{stop();say(w||'Live view ended.')}})});
+  const snap=btn('New photo',async()=>{snap.disabled=true;say('Taking a photo…');try{await call(`/api/blink/${c.id}/snap`,'POST',{});say('');refresh()}catch(e){say(e.message)}snap.disabled=false});
+  const clip=btn('Last clip',()=>expand(c.name,el('video',{src:`/api/blink/${c.id}/clip`,controls:true,autoplay:true,playsInline:true})));
+  bar.append(el('div',{className:'who'},el('b',{textContent:c.name}),sub),el('div',{className:'acts'},go,snap,clip));
+  const node=el('article',{className:'cam'},shot,bar);
+  return{node,on(){},off(){if(live)stop()},
+    update(c){if(c.photo&&c.photo!==photo){photo=c.photo;img.src=`/api/blink/${c.id}/photo?v=${photo}`;img.alt=`Latest photo from ${c.name}`;img.hidden=false}
+      if(!c.photo&&!live)say('No photo yet.',false);
+      sub.textContent=[c.taken?`Photo from ${when(c.taken)}`:'',c.battery_low?'Battery low':''].filter(Boolean).join(' · ');clip.hidden=!c.clip}}}
+
+// a short grace period, so scrolling past a camera doesn't cut its video
+const show=t=>{clearTimeout(t.bye);if(t.vis&&!document.hidden&&!editing)t.on();else t.bye=setTimeout(()=>t.off(),3000)};
+const seen=new IntersectionObserver(es=>es.forEach(e=>{const t=[...tiles.values()].find(t=>t.node===e.target);if(t){t.vis=e.isIntersecting;show(t)}}));
+document.addEventListener('visibilitychange',()=>{tiles.forEach(show);if(!document.hidden)refresh()});
+
+const camSecs=()=>ui.sections.filter(s=>s.type==='cams');
+function cameras(){const secs=camSecs(),at=ui.order,all=[...state.blink.cameras.map(c=>({...c,key:'b:'+c.id,kind:'Blink',make:blinkTile,place:'outdoor'})),...state.tapo.map(c=>({...c,key:'n:'+c.id,kind:BRANDS[c.brand]?.name,make:localTile}))];
+  all.forEach(c=>{const mine=ui.cams[c.key];c.hidden=!!mine?.hidden;const p=mine?.place||c.place;c.place=secs.some(s=>s.id===p)?p:secs[0].id});
+  const rank=c=>{const i=at.indexOf(c.key);return i<0?1e6:i};return all.map((c,i)=>[c,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0])}
+// Put nodes in order, moving only the ones that are out of place, because moving a playing video interrupts it.
+function arrange(box,nodes){let at=box.firstElementChild;for(const n of nodes){if(n===at)at=at.nextElementSibling;else box.insertBefore(n,at)}while(at){const x=at.nextElementSibling;at.remove();at=x}}
+
+function drawCams(){
+  const all=cameras(),want=new Set;
+  for(const s of camSecs()){const body=secs.get(s.id).body,mine=s.hidden&&!editing?[]:all.filter(c=>c.place===s.id&&!c.hidden);
+    if(!mine.length){const none=!all.length,b=state.blink,text=none?(b.status!=='signed_out'&&b.message)||'Connect the cameras you have and they will show up here.':'No cameras in this section yet. Pick a section for each camera in Settings.';
+      if(body.querySelector('.empty p')?.textContent!==text)body.replaceChildren(el('div',{className:'empty'},el('p',{textContent:text}),btn(none?'Add cameras':'Choose cameras',()=>settings('cams'))));continue}
+    let grid=body.querySelector('.cams');if(!grid){grid=el('div',{className:'cams'});body.replaceChildren(grid)}
+    const nodes=[];for(const c of mine){const k=c.key+JSON.stringify([c.kind==='Blink'?c.name:'',c.ip,c.user,c.brand]);want.add(k);
+      let t=tiles.get(k);if(!t){t=c.make(c);tiles.set(k,t);seen.observe(t.node)}t.update?.(c);if(!$('#slot').contains(t.node))nodes.push(t.node)}
+    if(!putBack)arrange(grid,nodes)}
+  tiles.forEach((t,k)=>{if(!want.has(k)){t.off();clearTimeout(t.bye);seen.unobserve(t.node);t.node.remove();tiles.delete(k)}})}
+
+// ---- shortcuts, games, stats
+const local=u=>/^(https:)?\d+$/.test(u),port=u=>u.split(':').pop();
+const href=u=>local(u)?`${u.startsWith('https')?'https':'http'}://${location.hostname}:${port(u)}`:u;
+let up={};
+const same=(box,key)=>box.dataset.key===key||(box.dataset.key=key,false);
+function drawLinks(body){if(same(body,JSON.stringify([state.links,up,ui.linkstyle])))return;
+  body.replaceChildren(state.links.length?el('nav',{className:'links '+ui.linkstyle,ariaLabel:'Shortcuts'},...state.links.map(l=>el('a',{href:href(l.url),target:'_blank',rel:'noopener'},el('span',{},l.name,up[l.id]===false?el('small',{textContent:'Not responding'}):null),up[l.id]?el('i',{className:'dot',title:'Running'}):null))):el('div',{className:'empty'},el('p',{textContent:'Add shortcuts to the apps and sites you use.'}),btn('Add shortcuts',()=>settings('apps'))))}
+function drawGames(body,note){const g=state.games.filter(x=>!(ui.hideoff&&x.off)),on=g.reduce((n,x)=>n+(x.online||0),0);
+  note.textContent=!state.games.length?'':on===1?'1 player online':`${on} players online`;if(same(body,JSON.stringify(g)))return;
+  body.replaceChildren(el('ul',{className:'games'},...g.map(x=>el('li',{},el('div',{},el('b',{textContent:x.name}),el('span',{className:x.off?'off':x.ok?'':'badt',textContent:x.off?'Off':x.ok?`${x.online} of ${x.max}`:'Not responding'})),x.who?.length?el('small',{textContent:x.who.join(', ')}):null))))}
+
+const size=b=>b>=1e12?(b/1e12).toFixed(1)+' TB':Math.round(b/1e9)+' GB';
+const speed=b=>(b*=8)>=1e9?(b/1e9).toFixed(1)+' Gbps':b>=1e6?(b/1e6).toFixed(b<1e7?1:0)+' Mbps':Math.round(b/1e3)+' Kbps';
+const STATS={cpu:'Processor',mem:'Memory',storage:'Storage drive',system:'System drive',network:'Network',temp:'Processor temperature',uptime:'Running for'};
+let past=[];
+function facts(s){const d=Math.floor(s.uptime/86400),h=Math.floor(s.uptime%86400/3600),part=(x)=>({pct:Math.round(100*x.used/x.total),text:`${size(x.used)} of ${size(x.total)}`});
+  return{cpu:{pct:s.cpu,text:s.cpu+'%',col:1},mem:{...part(s.mem),col:2},storage:part(s.storage),system:s.same_drive&&ui.stats.show.includes('storage')?null:part(s.system),
+    network:{big:speed(s.network.down),text:`${speed(s.network.down)} down`,sub:`${speed(s.network.up)} up`,col:3},temp:s.temp==null?null:{big:s.temp+' °C',text:s.temp+' °C',pct:Math.min(100,s.temp),hot:s.temp>=85,noring:true},
+    uptime:{big:d?`${d}d ${h}h`:`${h}h ${Math.floor(s.uptime%3600/60)}m`}}}
+const svg=(tag,at,...kids)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in at)n.setAttribute(k,at[k]);n.append(...kids);return n};
+function spark(f,dd,now){const pts=past.map(p=>[p[0],p[f.col]]);if(pts.length<2)return el('small',{textContent:'The graph fills in over the next few minutes.'});
+  const top=f.col===3?Math.max(125000,...pts.map(p=>p[1]))*1.1:100,t0=pts[0][0],t1=pts.at(-1)[0]||1,X=t=>300*(t-t0)/(t1-t0||1),Y=v=>53-50*Math.min(v,top)/top;
+  const line=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(''),hair=svg('line',{y1:0,y2:54,visibility:'hidden'});
+  const g=svg('svg',{class:'spark',viewBox:'0 0 300 54',preserveAspectRatio:'none',role:'img','aria-label':`Last ${Math.max(1,Math.round((t1-t0)/60))} minutes, from ${val(Math.min(...pts.map(p=>p[1])))} to ${val(Math.max(...pts.map(p=>p[1])))}`},svg('path',{class:'a',d:line+'L300 54L0 54Z'}),svg('path',{class:'l',d:line}),hair);
+  function val(v){return f.col===3?speed(v):v+'%'}
+  g.onpointermove=e=>{const b=g.getBoundingClientRect(),t=t0+(t1-t0)*(e.clientX-b.left)/b.width,p=pts.reduce((a,c)=>Math.abs(c[0]-t)<Math.abs(a[0]-t)?c:a);hair.setAttribute('x1',X(p[0]));hair.setAttribute('x2',X(p[0]));hair.setAttribute('visibility','visible');dd.replaceChildren(val(p[1]),el('small',{textContent:'at '+new Date(p[0]*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}))};
+  g.onpointerleave=()=>{hair.setAttribute('visibility','hidden');now()};return g}
+function drawStats(box,style=ui.stats.style){if(box.matches(':hover')&&style==='graphs'&&box.querySelector('line[visibility=visible]'))return;
+  const f=facts(state.stats);box.className='stats '+style;
+  box.replaceChildren(...ui.stats.show.filter(k=>f[k]).map(k=>{const x=f[k],hot=x.hot??x.pct>=90,dd=el('dd'),wrap=el('div',{},el('dt',{textContent:STATS[k]}),dd);
+    const pct=x.pct!=null&&!x.noring;
+    if(style==='bars'){dd.textContent=x.text||x.big;if(x.sub)dd.append(el('small',{textContent:x.sub}));if(pct||x.noring){const i=el('i');i.style.width=x.pct+'%';wrap.append(el('div',{className:'meter'+(hot?' hot':'')},i))}}
+    else if(style==='rings'){dd.textContent=x.text||x.big;if(x.sub)dd.append(el('small',{textContent:x.sub}));
+      if(pct){const len=2*Math.PI*27,r=svg('svg',{class:'ring'+(hot?' hot':''),viewBox:'0 0 64 64','aria-hidden':'true'},svg('circle',{cx:32,cy:32,r:27}),svg('circle',{class:'v',cx:32,cy:32,r:27,'stroke-dasharray':`${len*x.pct/100} ${len}`,transform:'rotate(-90 32 32)'}),svg('text',{x:32,y:38}));r.lastChild.textContent=x.pct+'%';if(k==='cpu')dd.textContent=hot?'Very busy':x.pct>=50?'Busy':'Normal';return el('div',{},r,el('div',{},...wrap.childNodes))}wrap.className='plain'}
+    else{const now=()=>{dd.textContent=pct?x.pct+'%':x.big;const s=pct&&k!=='cpu'?x.text:x.sub;if(k==='network')dd.append(el('small',{textContent:`down, ${x.sub}`}));else if(s)dd.append(el('small',{textContent:s}))};now();
+      if(style==='graphs'){if(x.col)wrap.append(spark(x,dd,now));else if(pct){const i=el('i');i.style.width=x.pct+'%';wrap.append(el('div',{className:'meter'+(hot?' hot':'')},i))}}}
+    return wrap}))}
+
+// ---- the page itself
+const secs=new Map();
+function section(s){const name=el('h2'),note=el('span'),body=el('div',{className:'body'}),input=el('input',{ariaLabel:'Section name',maxLength:30});
+  const hide=btn('Hide',()=>{s=get();s.hidden=!s.hidden;draw()}),width=btn('',()=>{s=get();s.width=s.width==='half'?'full':'half';draw()},'btn wide'),del=btn('Remove',()=>{ui.sections=ui.sections.filter(x=>x.id!==id);draw()});
+  const id=s.id,get=()=>ui.sections.find(x=>x.id===id),grip=ico('grip','Drag to move','','btn icon grip');grip.tabIndex=-1;grip.onclick=null;
+  const move=by=>{const i=ui.sections.findIndex(x=>x.id===id),j=i+by;if(j<0||j>=ui.sections.length)return;ui.sections.splice(j,0,...ui.sections.splice(i,1));draw();(by<0?upb:down).focus()};
+  const upb=ico('up','Move up',()=>move(-1)),down=ico('down','Move down',()=>move(1));
+  input.oninput=()=>{get().name=input.value};
+  const node=el('section',{className:'sec'},el('div',{className:'tools'},grip,input,upb,down,width,hide,s.type==='cams'?del:null),el('div',{className:'head'},name,note),body);node.dataset.id=id;
+  grip.onpointerdown=e=>{e.preventDefault();grip.setPointerCapture(e.pointerId);node.classList.add('dragging')};
+  grip.onpointermove=e=>{if(!node.classList.contains('dragging'))return;if(e.clientY<90)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);
+    const over=[...secs.values()].map(x=>x.node).find(n=>{if(n===node)return;const b=n.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom});if(!over)return;
+    const a=node.getBoundingClientRect(),b=over.getBoundingClientRect(),row=Math.abs(a.top-b.top)<8,from=ui.sections.findIndex(x=>x.id===id),to=ui.sections.findIndex(x=>x.id===over.dataset.id);
+    const past=to>from?(row?e.clientX>b.left+b.width/2:e.clientY>b.top+b.height/2):(row?e.clientX<b.left+b.width/2:e.clientY<b.top+b.height/2);
+    if(past){ui.sections.splice(to,0,...ui.sections.splice(from,1));order(node)}};
+  grip.onpointerup=grip.onpointercancel=()=>{node.classList.remove('dragging');draw()};
+  return{node,body,note,sync(s,only){name.textContent=s.name;if(document.activeElement!==input)input.value=s.name;node.classList.toggle('half',s.width==='half');node.classList.toggle('is-hidden',s.hidden);hide.textContent=s.hidden?'Show':'Hide';width.textContent=s.width==='half'?'Full width':'Half width';del.hidden=only}}}
+// While dragging, move the neighbors rather than the section in hand, so the browser keeps hold of the pointer.
+function order(held){if(!held&&$('.dragging'))return;const nodes=ui.sections.map(s=>secs.get(s.id).node);if(!held)return arrange($('#board'),nodes);
+  const i=nodes.indexOf(held);nodes.slice(0,i).forEach(n=>held.before(n));let at=held;nodes.slice(i+1).forEach(n=>{at.after(n);at=n})}
+function draw(){if(!ui||!state)return;look();$('#board').classList.toggle('editing',editing);
+  secs.forEach((x,id)=>{if(!ui.sections.some(s=>s.id===id)){x.node.remove();secs.delete(id)}});
+  const only=camSecs().length<2;
+  for(const s of ui.sections){let x=secs.get(s.id);if(!x)secs.set(s.id,x=section(s));x.sync(s,only);
+    x.node.hidden=!editing&&(s.hidden||s.type==='games'&&!state.games.some(g=>!(ui.hideoff&&g.off)))}
+  order();drawCams();
+  for(const s of ui.sections){const x=secs.get(s.id);if(s.type==='links')drawLinks(x.body);if(s.type==='games')drawGames(x.body,x.note);
+    if(s.type==='stats'){let d=x.body.firstElementChild;if(!d)x.body.append(d=el('dl'));drawStats(d)}}}
+
+let before;
+function edit(on){editing=on;$('#editbar').hidden=!on;$('#custom').hidden=$('#open').hidden=on;tiles.forEach(show);draw();if(on)scrollTo(0,0)}
+$('#custom').onclick=()=>{before=structuredClone(ui);edit(true)};
+$('#tocustom').onclick=()=>{$('#set').close();$('#custom').click()};
+$('#ecancel').onclick=()=>{ui=before;edit(false)};
+$('#esave').onclick=()=>{ui.sections.forEach(s=>s.name=s.name.trim()||'Section');edit(false);saveUi()};
+$('#ereset').onclick=async()=>{if(!confirm('Put every section back where it started? Your cameras and shortcuts stay.'))return;
+  const D=[['links','links','Shortcuts'],['outdoor','cams','Outdoor'],['indoor','cams','Indoor'],['games','games','Minecraft'],['stats','stats','Server']];ui.sections=D.map(([id,type,name])=>({id,type,name,width:'full',hidden:false}));draw()};
+$('#eadd').onclick=()=>{const id='c'+Math.random().toString(36).slice(2,8);const i=ui.sections.findLastIndex(s=>s.type==='cams');ui.sections.splice(i+1,0,{id,type:'cams',name:'New section',width:'full',hidden:false});draw();const n=secs.get(id).node;n.scrollIntoView({block:'center'});n.querySelector('input').select()};
+
+async function refresh(){let s;const mine=rev,busy=saving;
+  try{s=await call('/api/state');$('#offline').textContent=''}catch(e){$('#offline').textContent=e.message;return}
+  state=s;if(!ui||!editing&&!busy&&!saving&&mine===rev){ui=s.ui;try{localStorage.ui=JSON.stringify(ui)}catch{}}
+  if(ui.stats.style==='graphs')past=await call('/api/history').catch(()=>past);
+  draw();if($('#set').open)lists()}
+const health=async()=>{try{up=await call('/api/links/status');draw()}catch{}};
+
+// ---- settings
+const BRANDS={blink:{name:'Blink'},tapo:{name:'Tapo',hint:'In the Tapo app, open the camera’s Advanced Settings and create a Camera Account. Use that login here, not your Tapo app email. If it won’t connect, turn on Third-Party Compatibility under Me > Tapo Lab. Battery-powered models can’t stream this way.'},reolink:{name:'Reolink',hint:'Use the camera’s own login, and turn on RTSP in its network settings. Most battery models can’t stream this way.'},amcrest:{name:'Amcrest or Dahua',hint:'Use the login you set for the camera itself, often “admin”.'},hikvision:{name:'Hikvision',hint:'Use the camera’s own login, and turn on RTSP in its settings if it’s off.'},other:{name:'Other camera',hint:'Works with any camera that has an RTSP address. Search for “RTSP address” and your model to find it. Leave the login blank if it has none.'}};
+let tab='cams',brand='';
+function settings(t){if(typeof t==='string')tab=t;pickTab(tab);lists();if(!$('#set').open)$('#set').showModal()}
+function pickTab(t){tab=t;$$('.tabs button').forEach(b=>{const on=b.dataset.tab===t;b.ariaSelected=on;b.tabIndex=on?0:-1;if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})});$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+t)}
+$$('.tabs button').forEach((b,i,all)=>{b.setAttribute('aria-controls','p-'+b.dataset.tab);b.onclick=()=>pickTab(b.dataset.tab);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=all[(i+d+all.length)%all.length];n.click();n.focus()}}});
+$('#open').onclick=()=>settings();
+const move=(list,i,by)=>{const a=[...list];a.splice(i+by,0,...a.splice(i,1));return a};
+const arrows=(list,i,save)=>{const a=ico('up','Move up',()=>save(move(list,i,-1))),b=ico('down','Move down',()=>save(move(list,i,1)));a.disabled=!i;b.disabled=i===list.length-1;return[a,b]};
+function setCam(c,change){ui.cams[c.key]={place:c.place,hidden:c.hidden,...change};saveUi();lists()}
+function lists(){const b=state.blink,cams=cameras(),S=camSecs();
+  // Leave the lists alone while someone has one of their menus open.
+  if(document.activeElement?.tagName!=='SELECT'||!$('#clist').contains(document.activeElement)){
+  $('#mine').hidden=!cams.length;$('#clist').replaceChildren(...cams.map((c,i)=>{const where=el('select',{ariaLabel:`Section for ${c.name}`,onchange(){this.blur();setCam(c,{place:this.value})}},...S.map(s=>el('option',{value:s.id,textContent:s.name})));where.value=c.place;
+    return el('div',{className:'row'},el('div',{},c.name,el('small',{textContent:c.kind+(c.hidden?', hidden':'')})),where,...arrows(cams.map(c=>c.key),i,o=>{ui.order=o;saveUi();lists()}),btn(c.hidden?'Show':'Hide',()=>setCam(c,{hidden:!c.hidden})),
+      ...(c.kind==='Blink'?[]:[btn('Edit',()=>{pickBrand(c.brand);editForm($('#tform'),c)}),btn('Remove',()=>drop('tapo',c))]))}))}
+  $('#bstate').replaceChildren(b.status==='ready'?el('div',{className:'row'},el('div',{textContent:`Signed in, ${b.cameras.length} camera${b.cameras.length===1?'':'s'}`}),btn('Sign out',async()=>{if(confirm('Sign out of Blink? Its cameras will leave the dashboard.')){await call('/api/blink/logout','POST',{});refresh()}})):b.message?el('p',{className:'note',textContent:b.message}):'');
+  $('#blogin').hidden=b.status==='ready'||b.status==='needs_code';$('#bcode').hidden=b.status!=='needs_code';
+  $('#brands').replaceChildren(...Object.entries(BRANDS).map(([k,x])=>{const n=btn(x.name,()=>{$('#tform').reset();$('#tform').id.value='';clearEdit($('#tform'),'Add camera');pickBrand(k)},'');n.ariaPressed=brand===k;return n}));
+  const sel=$('#tform').place,was=sel.value;sel.replaceChildren(...S.map(s=>el('option',{value:s.id,textContent:s.name})));sel.value=S.some(s=>s.id===was)?was:usual();
+  $('#llist').replaceChildren(...state.links.map((x,i)=>el('div',{className:'row'},el('div',{},x.name,el('small',{textContent:local(x.url)?`Port ${port(x.url)} on this server`:x.url})),...arrows(state.links.map(l=>l.id),i,async o=>{await call('/api/links/order','POST',o);refresh()}),btn('Edit',()=>editForm($('#lform'),x)),btn('Remove',()=>drop('links',x)))));
+  if(!state.links.length)$('#llist').append(el('p',{className:'note',textContent:'None yet.'}));
+  $('#gset').hidden=!state.games.length;$('#hideoff').checked=ui.hideoff;
+  $('#glist').replaceChildren(...state.games.map(x=>el('div',{className:'row'},el('div',{},x.name,el('small',{textContent:`Port ${x.id}`})),btn('Rename',()=>editForm($('#gform'),x)),btn('Remove',()=>drop('games',x)))));
+  $$('[data-ui]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.ariaPressed=ui[g.dataset.ui]===b.dataset.v));
+  $('#themes').replaceChildren(...Object.entries(THEMES).map(([k,name])=>{const s=el('i',{},...['--bg','--card','--ink'].map(v=>{const b=el('b');b.style.background=`var(${v})`;return b})),n=btn('',()=>{ui.theme=k;saveUi();lists()},document.documentElement.classList.contains('dark')?'dark':'');n.dataset.theme=k;s.className='';n.append(s,name);n.ariaPressed=ui.theme===k;retint(n);return n}));
+  const custom=!(ui.accent in ACCENTS);
+  $('#accents').replaceChildren(...Object.entries(ACCENTS).map(([k,name])=>{const n=btn('',()=>{ui.accent=k;saveUi();lists()},'');n.style.background=k||(document.documentElement.classList.contains('dark')?'#7cc0f2':'#1b5e91');n.ariaLabel=n.title=name;n.ariaPressed=ui.accent===k;return n}),el('input',{type:'color',value:ui.accent||'#1b5e91',ariaLabel:'Pick any color',title:'Pick any color',onchange(){ui.accent=this.value;saveUi();lists()}}),custom?el('span',{className:'note',textContent:'Your own color'}):'');
+  $$('#sstyle button').forEach(b=>b.ariaPressed=ui.stats.style===b.dataset.v);drawStats($('#preview'));
+  const on=ui.stats.show,rest=Object.keys(STATS).filter(k=>!on.includes(k)),put=o=>{ui.stats.show=o;saveUi();lists()};
+  $('#sshow').replaceChildren(...[...on,...rest].map(k=>{const i=on.indexOf(k),miss=k==='temp'&&state.stats.temp==null,c=el('input',{type:'checkbox',checked:i>=0,onchange(){put(i>=0?on.filter(x=>x!==k):[...on,k])}});return el('div',{className:'row'},el('div',{},el('label',{className:'check'},c,miss?STATS[k]+' (no sensor found)':STATS[k])),...(i<0?[]:arrows(on,i,put)))}));
+  if(document.activeElement!==$('#nform').title)formEl('#nform','title').value=ui.title}
+const formEl=(f,n)=>$(f).querySelector(`[name=${n}]`);
+// The sample inside each theme button takes that theme's own colors.
+function retint(n){n.style.cssText='background:var(--bg);color:var(--ink);--r:inherit;--act:inherit'}
+$$('[data-ui] button').forEach(b=>{b.type='button';b.className='btn';b.onclick=()=>{ui[b.parentElement.dataset.ui]=b.dataset.v;saveUi();lists()}});
+$$('#sstyle button').forEach(b=>{b.type='button';b.className='btn';b.onclick=async()=>{ui.stats.style=b.dataset.v;saveUi();lists();await refresh()}});
+$('#hideoff').onchange=e=>{ui.hideoff=e.target.checked;saveUi()};
+async function drop(kind,x){if(confirm(`Remove ${x.name}?`)){await call(`/api/${kind}/${x.id}`,'DELETE');refresh()}}
+function pickBrand(k){brand=k;$('#fblink').hidden=k!=='blink';$('#flocal').hidden=k==='blink'||!k;$$('#brands button').forEach((b,i)=>b.ariaPressed=Object.keys(BRANDS)[i]===k);
+  if(k!=='blink'&&k){const o=k==='other';$('#ltitle').textContent=BRANDS[k].name;$('#hint').textContent=BRANDS[k].hint;formEl('#tform','brand').value=k;$('#iplabel').textContent=o?'Stream address':'IP address';formEl('#tform','ip').placeholder=o?'rtsp://192.168.1.50:554/live':'192.168.1.50'}
+  (k==='blink'?$('#fblink'):$('#flocal')).scrollIntoView({block:'start',behavior:'smooth'})}
+const usual=()=>{const S=camSecs();return(S.find(s=>s.id==='indoor')||S[0]).id};
+function clearEdit(f,label){if(f===$('#tform')&&f.place.options.length)f.place.value=usual();f.querySelectorAll('[name=id]').forEach(i=>i.value='');f.querySelector('.err').textContent='';f.querySelectorAll('[type=password]').forEach(i=>i.placeholder='');f.querySelector('.main').textContent=label;$('#placel').hidden=false}
+function editForm(f,x){f.hidden=false;for(const i of f.querySelectorAll('input'))i.value=x[i.name]??'';f.querySelector('.err').textContent='';f.querySelectorAll('[type=password]').forEach(i=>i.placeholder='Leave blank to keep');f.querySelector('.main').textContent='Save changes';if(f===$('#tform'))$('#placel').hidden=true;f.querySelector('[name=name]').focus()}
+function form(id,send,label,busy){const f=$(id);f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('.main'),err=f.querySelector('.err'),was=b.textContent;err.textContent='';b.disabled=true;b.textContent=busy;
+  let ok;try{const m=await send(Object.fromEntries(new FormData(f)));if(m)err.textContent=m;else ok=1}catch(x){err.textContent=x.message}
+  b.disabled=false;b.textContent=was;if(ok){f.reset();clearEdit(f,label)}await refresh();if(ok)health()}}
+form('#tform',async d=>{if(d.id)delete d.place;await call('/api/tapo','POST',d);$('#hits').replaceChildren();$('#found').textContent='';pickTab('cams');setTimeout(()=>{$('#flocal').hidden=true;brand='';lists();$('#p-cams').scrollTo(0,0)})},'Add camera','Checking the camera…');
+form('#gform',async d=>{await call('/api/games','POST',d);$('#gform').hidden=true},'Save name','Saving…');
+form('#lform',async d=>{await call('/api/links','POST',d)},'Add shortcut','Saving…');
+form('#nform',async d=>{ui.title=d.title.trim();await saveUi()},'Save name','Saving…');
+form('#pform',async d=>{$('#pok').textContent='';await call('/api/password','POST',d);$('#pok').textContent='Password changed.'},'Change password','Changing…');
+form('#blogin',d=>call('/api/blink/login','POST',d).then(r=>r.status==='signed_out'?r.message:''),'Sign in to Blink','Signing in…');
+form('#bcode',d=>call('/api/blink/code','POST',d).then(r=>r.status==='ready'?'':r.message),'Confirm code','Checking…');
+$('#signout').onclick=async()=>{await call('/api/logout','POST',{});location.href='/login'};
+$('#scan').onclick=async e=>{const b=e.target;b.disabled=true;$('#found').textContent='Looking for cameras, about 10 seconds…';$('#hits').replaceChildren();
+  try{const {found}=await call('/api/tapo/scan','POST',{});$('#found').textContent=found.length?'Tap an address to use it. If one says streaming is off, turn that on in the camera’s app first.':'No new cameras found. Type the IP address instead.';
+    $('#hits').replaceChildren(...found.map(({ip,streaming})=>btn(streaming?ip:`${ip} (streaming off)`,()=>{formEl('#tform','ip').value=brand==='other'?`rtsp://${ip}:554/`:ip;formEl('#tform','name').focus()})))}catch(x){$('#found').textContent=x.message}b.disabled=false};
+$('#find').onclick=async e=>{const b=e.target,say=t=>$('#afound').textContent=t;b.disabled=true;say('Looking at what’s running…');$('#ahits').replaceChildren();
+  try{const {found}=await call('/api/links/find','POST',{});say(found.length?'Tap an app to add it.':'No new apps found.');
+    const add=async(a,n)=>{n.disabled=true;try{await call('/api/links','POST',a);n.remove();await refresh();health()}catch(x){say(x.message);n.disabled=false}};
+    $('#ahits').replaceChildren(...found.map(a=>{const n=btn(`${a.name} (${port(a.url)})`,()=>add(a,n));return n}))}catch(x){say(x.message)}b.disabled=false};
+
+refresh().then(health);setInterval(()=>document.hidden||refresh(),10000);setInterval(()=>document.hidden||health(),60000);
+</script></body></html>

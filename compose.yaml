@@ -1,0 +1,20 @@
+services:
+  porchlight:
+    build: .
+    image: porchlight
+    container_name: porchlight
+    restart: unless-stopped
+    # Shares the server's network so it can reach the cameras and check your apps.
+    network_mode: host
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    tmpfs: [/tmp]
+    environment:
+      LAN: ${LAN}
+      PORT: ${PORT}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ${DATA_PATH:-./data}:/data
