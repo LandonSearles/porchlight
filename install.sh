@@ -7,7 +7,8 @@
 set -euo pipefail
 
 APP=$(cd "$(dirname "$0")" && pwd)
-DATA=${DATA_PATH:-/var/lib/porchlight}
+DATA=${DATA_PATH:-$(sed -n 's/^DATA_PATH=//p' "$APP/.env" 2>/dev/null || true)}
+DATA=${DATA:-/var/lib/porchlight}
 PORT=8200
 
 say() { printf '\n%s\n' "$*"; }
